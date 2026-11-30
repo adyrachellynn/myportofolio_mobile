@@ -90,6 +90,12 @@ class ApiClient {
       body: jsonEncode(education.toJson()),
     );
     _ensureSuccess(response);
+    if (response.statusCode != 201) {
+      throw ApiException(
+        response.statusCode,
+        'Server belum mengonfirmasi Education tersimpan.',
+      );
+    }
     return Education.fromJson(
       jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>,
     );

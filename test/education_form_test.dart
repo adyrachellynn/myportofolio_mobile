@@ -1,3 +1,9 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:myportofolio_mobile/screens/education_list_screen.dart';
+import 'package:myportofolio_mobile/screens/login_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
@@ -32,11 +38,39 @@ Future<void> save(WidgetTester tester) async {
 Widget educationApp() => MultiProvider(
   providers: [
     Provider<ApiClient>(
-      create: (_) => ApiClient(),
+      create: (_) => ApiClient(
+        client: MockClient((request) async {
+          if (request.method == 'GET') {
+            return http.Response(
+              jsonEncode([
+                {
+                  'id': 'saved',
+                  'title': 'S1 Sistem Informasi',
+                  'institution': 'Universitas Indonesia',
+                  'year': '2025 - Sekarang',
+                },
+              ]),
+              200,
+            );
+          }
+          final body = jsonDecode(request.body) as Map<String, dynamic>;
+          expect(body['category'], 'cert');
+          expect(request.headers['Authorization'], 'Token test-only');
+          return http.Response(
+            jsonEncode({
+              ...body,
+              'id': 'saved',
+              'category_display': 'Certification',
+            }),
+            201,
+          );
+        }),
+      ),
       dispose: (_, api) => api.close(),
     ),
     ChangeNotifierProvider(
-      create: (context) => AuthState(context.read<ApiClient>()),
+      create: (context) =>
+          AuthState(context.read<ApiClient>(), initialToken: 'test-only'),
     ),
   ],
   child: const MaterialApp(home: EducationFormPage()),
@@ -87,7 +121,7 @@ void main() {
     );
   });
 
-  testWidgets('Narrow form submits all values and resets in place', (
+  testWidgets('Narrow form submits all values and opens refreshed list', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(360, 640);
@@ -131,20 +165,9 @@ void main() {
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsNothing);
-    expect(find.byType(EducationFormPage), findsOneWidget);
-    for (final input in tester.widgetList<EditableText>(
-      find.byType(EditableText),
-    )) {
-      expect(input.controller.text, isEmpty);
-    }
-    expect(
-      tester
-          .state<FormFieldState<String>>(
-            find.byType(DropdownButtonFormField<String>),
-          )
-          .value,
-      'Formal Education',
-    );
+    expect(find.byType(EducationFormPage), findsNothing);
+    expect(find.byType(EducationListScreen), findsOneWidget);
+    expect(find.text('S1 Sistem Informasi'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -157,8 +180,21 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     tester.platformDispatcher.textScaleFactorTestValue = 0.8;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(
+      MyApp(
+        apiClient: ApiClient(
+          client: MockClient(
+            (_) async => http.Response('{"token":"test-only"}', 200),
+          ),
+        ),
+      ),
+    );
     await tester.tap(find.text('Tambah Education'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginScreen), findsOneWidget);
+    await enter(tester, 'Username', 'test-user');
+    await enter(tester, 'Password', 'test-password');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Login'));
     await tester.pumpAndSettle();
     expect(find.byType(EducationFormPage), findsOneWidget);
     expect(

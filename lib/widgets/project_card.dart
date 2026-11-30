@@ -66,6 +66,7 @@ class ItemCard extends StatelessWidget {
             );
           }
           if (item.name == 'Tambah Education') {
+            if (!await ensureLoggedIn(context) || !context.mounted) return;
             Navigator.push(
               context,
               MaterialPageRoute(
