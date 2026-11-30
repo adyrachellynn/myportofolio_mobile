@@ -99,8 +99,6 @@ flutter analyze
 
 #### Penggunaan AI
 
-#### Penggunaan AI
-
 Saya menggunakan ChatGPT dan Codex sebagai alat bantu untuk mengecek kesesuaian implementasi dengan Tutorial 09, terutama pada bagian navigasi, form, dan layout.
 
 AI juga membantu memberi saran saat terjadi error overflow pada halaman utama. Setelah itu, saya tetap mengecek kembali kode, mengerjakan sesuai dengan tutorial, dan mencoba aplikasinya sendiri di Chrome.
@@ -115,3 +113,29 @@ Contoh prompt yang digunakan:
 - Jelaskan perbedaan penggunaan `Navigator.push()`, `Navigator.pushReplacement()`, dan `Navigator.pop()` pada aplikasi Flutter.
 - Bagaimana cara menggunakan `GridView.count` agar kartu pada halaman utama tersusun rapi saat jumlahnya bertambah?
 - Jelaskan fungsi `SingleChildScrollView` pada halaman form Flutter.
+
+### TUGAS 9
+
+1. Saya pakai `@JsonSerializable` supaya aturan konversi JSON ada di model `Education`, bukan ditulis ulang di setiap widget. `FieldRename.snake` otomatis mengubah nama seperti `imageUrl` menjadi `image_url` sesuai API Django. `@JsonKey(includeToJson: false)` membuat `id` tetap bisa dibaca dari respons, tapi tidak ikut terkirim saat POST karena ID dibuat oleh server. Contoh bug yang bisa dicegah adalah widget mengirim `imageUrl` alih-alih `image_url`, sehingga URL gambar tidak tersimpan.
+
+2. `Future` dibuat di `initState()` supaya data diambil sekali saat halaman daftar Education dibuka. Kalau dibuat di `build()`, request bisa terkirim lagi setiap kali tampilan dibangun ulang, padahal pengguna belum tentu meminta refresh. `ApiException` juga membantu membedakan request yang gagal dengan daftar yang memang kosong. Misalnya, kalau server mengembalikan `401`, aplikasi bisa meminta login ulang, bukan menganggap datanya kosong.
+
+3. `SessionAuthentication` memakai cookie sesi yang dikirim browser. Untuk request yang mengubah data, sesi web juga perlu pengecekan CSRF. Sementara itu, `TokenAuthentication` mengirim token lewat header `Authorization` saat memanggil API yang membutuhkan login. Saya pakai token di Flutter supaya aplikasi bisa melakukan request tanpa bergantung pada sesi login browser. Autentikasi sesi tetap aktif supaya login dan fitur di web Django yang sudah ada tetap berjalan.
+
+4. Job `build` memakai `very_good_workflows` untuk menjalankan pengecekan format, analisis kode, dan tes Flutter. Sebelum pengecekan itu, `build_runner` dijalankan dulu untuk membuat file `*.g.dart`. Kalau `build` lolos, job `build_apk` membuat ulang file hasil generator, membangun APK release, lalu mengunggahnya sebagai `app-release-apk`. File `*.g.dart` masuk `.gitignore` karena bisa dibuat ulang dari model, jadi tidak perlu disimpan di Git.
+
+#### Penggunaan AI
+
+Saya mengikuti Tutorial 10 sebagai acuan untuk menyambungkan fitur Education di Flutter ke Django. Saya menggunakan ChatGPT untuk menyusun urutan pengerjaan, mencocokkan langkahnya dengan checklist tugas, dan menyiapkan skenario pengujian. Saya juga menggunakan asisten AI di VS Code untuk membantu implementasi dan pengujian model Education, `ApiClient`, halaman daftar dan detail, serta form yang membutuhkan login.
+
+Saya mengerjakannya bertahap. Saya mulai dengan mengecek endpoint dan field di serializer Django supaya model Flutter tidak dibuat berdasarkan tebakan. Setelah itu, saya baru melanjutkan ke tampilan daftar dan detail, lalu menyambungkan tombol **Simpan** pada form Education. Fitur Projects dari Tutorial 10 tetap dipertahankan.
+
+**Contoh prompt yang saya gunakan (diringkas):**
+
+- cekin dong langkah kerjaan aku di Education udah sesuai blm sm  Tutorial 10 dan checklist di tugas 9.
+- sambungin form Education yang udah ada ke API Django. kalo user belum login, minta login sebelum membuka form ok.
+- apa saja yang perlu ak tes di chrome untuk making sure data dari Flutter benar-benar tersimpan di Django?
+
+**Pengecekan yang saya lakukan sendiri:**
+
+Saya mencoba login dan menyimpan satu entri Education dari Flutter di Chrome. Setelah itu, saya membuka endpoint Education di Django dan memastikan entri baru muncul di respons API. Saya melakukan pengecekan ini karena tes otomatis yang memakai respons tiruan bisa mengecek perilaku aplikasi, tetapi belum membuktikan bahwa data benar-benar masuk ke database. Saat kolom login sempat tidak bisa diklik, saya menjalankan ulang Flutter di sesi Chrome baru dan mencoba login lagi.
