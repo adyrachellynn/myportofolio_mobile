@@ -4,6 +4,7 @@ import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 
 import '../screens/education_form.dart';
+import '../screens/education_list_screen.dart';
 import '../screens/project_form.dart';
 import '../screens/project_list_screen.dart';
 
@@ -55,6 +56,14 @@ class ItemCard extends StatelessWidget {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
               ..showSnackBar(const SnackBar(content: Text('Logout berhasil.')));
+          }
+          if (item.name == 'Lihat Education') {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const EducationListScreen(),
+              ),
+            );
           }
           if (item.name == 'Tambah Education') {
             Navigator.push(

@@ -4,6 +4,7 @@ import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 
 import '../screens/education_form.dart';
+import '../screens/education_list_screen.dart';
 import '../screens/menu.dart';
 import '../screens/project_form.dart';
 
@@ -68,6 +69,18 @@ class LeftDrawer extends StatelessWidget {
                 context,
                 MaterialPageRoute(
                   builder: (context) => const EducationFormPage(),
+                ),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.school),
+            title: const Text('Lihat Education'),
+            onTap: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const EducationListScreen(),
                 ),
               );
             },
